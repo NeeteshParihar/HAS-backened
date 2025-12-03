@@ -1,0 +1,7 @@
+# .envs
+.env
+config.env
+
+# dependencies
+/node_modules
+
