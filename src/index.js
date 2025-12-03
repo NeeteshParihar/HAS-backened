@@ -3,12 +3,16 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import { authRouter, appointmentRouter } from "./routes/index.js";
 import cookieParser from "cookie-parser";
+import cors from "cors";
+
 
 dotenv.config({ path: "./.env" });
 
 const port =  process.env.PORT || 3000;
 const  MONGO_URL = process.env.MONGO_URL;
 const app = express();
+
+app.use(cors()); // make it available for all for developement
 
 // middlewares
 app.use(express.json());
