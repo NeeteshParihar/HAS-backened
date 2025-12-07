@@ -48,6 +48,7 @@ export const cancelAppointment = async (req, res) => {
             return res.status(403).json({ success: false, message: "You are not authorized to cancel this appointment" });
         }
 
+
         appointment.status = 'cancelled';
         await appointment.save();
         res.status(200).json({ success: true, message: "Appointment cancelled successfully" });
@@ -69,22 +70,22 @@ export const getAppointment = async (req, res) => {
     try {
 
         const { id } = req.params; // Appointment ID
-        const  userId = req.user.userId;       
-        
-        const appointment = await Appointment.findById(id);        
+        const userId = req.user.userId;
 
-        if(!appointment){
+        const appointment = await Appointment.findById(id);
+
+        if (!appointment) {
             return res.status(404).json({ success: false, message: "Appointment not found" });
         }
 
-        if(appointment.patient.toString() !== userId && appointment.doctor.toString() !== userId){  
+        if (appointment.patient.toString() !== userId && appointment.doctor.toString() !== userId) {
             return res.status(403).json({ success: false, message: "You are not authorized" });
         }
 
-       await appointment.populate([
-           { path: "doctor", select: "name email role" },
-           { path: "patient", select: "name email role" }
-       ]);
+        await appointment.populate([
+            { path: "doctor", select: "name email role" },
+            { path: "patient", select: "name email role" }
+        ]);
         res.status(200).json({ success: true, appointment });
 
     } catch (err) {
@@ -102,19 +103,46 @@ export const getAppointment = async (req, res) => {
 export const getAllAppointments = async (req, res) => {
     try {
         const { userId } = req.user;
-        const { page = 1, limit = 10 } = req.query;
+        const { page = 1, limit = 10, status, date } = req.query;
 
         const pageNum = parseInt(page, 10);
         const limitNum = parseInt(limit, 10);
         const skip = (pageNum - 1) * limitNum;
 
-        // Query to find appointments where the user is either the patient or the doctor
         const query = {
             $or: [
                 { patient: userId },
                 { doctor: userId }
             ]
         };
+
+
+
+        if (status && status !== 'all') {
+            query.status = status;
+        }else{
+            query.status = { $in: ['scheduled', 'completed', 'cancelled']  }
+        }
+
+        console.log(query);
+
+        console.log(date);
+
+
+        // If a date is provided, filter by that day
+        if (date && !isNaN(Date.parse(date))  ) {
+
+            const startDate = new Date(date);
+            startDate.setUTCHours(0, 0, 0, 0);
+
+            const endDate = new Date(date);
+            endDate.setUTCHours(23, 59, 59, 999);
+
+            query.appointmentDate = {
+                $gte: startDate,
+                $lte: endDate
+            };
+        }
 
         const appointments = await Appointment.find(query)
             .sort({ appointmentDate: -1 }) // Sort by most recent appointment date
@@ -137,3 +165,4 @@ export const getAllAppointments = async (req, res) => {
         res.status(500).json({ success: false, message: "Server error" });
     }
 }
+

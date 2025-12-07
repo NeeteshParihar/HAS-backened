@@ -12,15 +12,16 @@ const port =  process.env.PORT || 3000;
 const  MONGO_URL = process.env.MONGO_URL;
 const app = express();
 
-app.use(cors()); // make it available for all for developement
+app.use(cors({
+    origin: ["http://localhost:5173"], // REPLACE with your actual Frontend URL
+    credentials: true // This allows the browser to send/receive cookies
+}));
 
 // middlewares
 app.use(express.json());
 app.use(cookieParser());
 app.use("/auth", authRouter);
 app.use("/appointment", appointmentRouter);
-
-
 
 async function Init(){
     try{
