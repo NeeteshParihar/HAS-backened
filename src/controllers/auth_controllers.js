@@ -2,6 +2,7 @@
 import User from "../shcemas/user_model.js";
 import { hashPassword, comparePassword } from "../utils/Hashing/hashcode.js";
 import { generateToken } from "../utils/Encryption/tokens.js";
+import mongoose from "mongoose";
 
 
 export const registerUser = async (req, res) => {
@@ -121,3 +122,41 @@ export const searchDoctors = async (req, res) => {
         res.status(500).json({ success: false, message: "Server error" });
     }
 };
+
+
+export const getDoctorProfile = async (req, res) => {
+    try{
+
+        const {id} = req.params;
+
+        //  before making request varify if the id is the correct mongoid or the same type as it was in shcema
+
+        const isValidObjectId = mongoose.Types.ObjectId.isValid(id);
+
+        if(!isValidObjectId)
+            return res.status(400).json({
+                success: false,
+                message: "Invalid id"
+            })
+
+        const doctor = await User.findById(id).select("username name email role");
+
+        if(!doctor || doctor.role !== 'doctor') return res.status(404).json({
+            success: false,
+            message: "Doctor not found"        
+        })
+        
+        res.status(200).json({
+            success: true,
+            doctor
+        })
+
+    }catch(err){
+
+        res.status(500).json({
+            success: false,
+            message: err.message
+        })
+
+    }
+}
