@@ -23,7 +23,8 @@ app.use(cookieParser());
 app.use("/auth", authRouter);
 app.use("/appointment", appointmentRouter);
 
-async function Init(){
+async function Init(){  
+
     try{
 
         await mongoose.connect(MONGO_URL);
