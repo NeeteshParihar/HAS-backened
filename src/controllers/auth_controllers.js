@@ -123,7 +123,6 @@ export const searchDoctors = async (req, res) => {
     }
 };
 
-
 export const getDoctorProfile = async (req, res) => {
     try{
 
