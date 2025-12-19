@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 
 dotenv.config({ path: './config.env'  });
 
-const SALT_ROUNDS = parseInt(process.env.SALT_ROUNDS);
+const SALT_ROUNDS = parseInt(process.env.SALT_ROUNDS); 
 
 export const hashPassword = async (password) => {
     try {

@@ -1,14 +1,14 @@
 import express from 'express';
-import { verifyJWT } from '../middlewares/auth/verify_jwt.js';
+import { verfiyAccessToken } from '../middlewares/auth/verifyTokens.js';
 import { bookAppointment, cancelAppointment, getAppointment, getAllAppointments} from '../controllers/apointment_controllers.js';
 
 
 const appointmentRouter = express.Router();
 
-appointmentRouter.post('/book',verifyJWT, bookAppointment);
-appointmentRouter.patch('/cancel/:id', verifyJWT, cancelAppointment);
-appointmentRouter.get('/get/:id', verifyJWT, getAppointment);
-appointmentRouter.get('/all', verifyJWT, getAllAppointments );
+appointmentRouter.post('/book',verfiyAccessToken, bookAppointment);
+appointmentRouter.patch('/cancel/:id', verfiyAccessToken, cancelAppointment);
+appointmentRouter.get('/get/:id', verfiyAccessToken, getAppointment);
+appointmentRouter.get('/all', verfiyAccessToken, getAllAppointments );
 
 
 export default appointmentRouter;
